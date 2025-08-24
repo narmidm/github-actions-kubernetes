@@ -4,12 +4,6 @@ on:
   push:
     branches:
       - master
-  workflow_dispatch:
-    inputs:
-      image_tag:
-        description: "Tag for the Docker image"
-        required: false
-        default: "latest"
 
 jobs:
   build-and-deploy:
@@ -28,36 +22,18 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Set Docker Tag
-        id: vars
-        run: |
-          if [ -n "${{ github.event.inputs.image_tag }}" ]; then
-            echo "tag=${{ github.event.inputs.image_tag }}" >> $GITHUB_OUTPUT
-          else
-            echo "tag=latest" >> $GITHUB_OUTPUT
-          fi
-
       - name: Build and Push Docker Image
         uses: docker/build-push-action@v4
         with:
           push: true
-          tags: kamal201999/hello-kubernetes:${{ steps.vars.outputs.tag }}
+          tags: kamal201999/hello-kubernetes:latest
 
-  #   - name: Set up Kubectl
-  #     uses: aws/k8s-set-context@v1
-  #     with:
-  #       kubeconfig: ${{ secrets.KUBE_CONFIG_DATA }}
+      - name: Set up Kubectl
+        uses: aws/k8s-set-context@v1
+        with:
+          kubeconfig: ${{ secrets.KUBE_CONFIG_DATA }}
 
-  #   - name: Deploy
-  #     run: |
-  #       kubectl apply -f deployment.yaml
-  #       kubectl apply -f service.yaml
-
-      -  name: Deploy to killerkoda kubernetes
-         run: |
-          ls -l
-          # Deploy
+      - name: Deploy
+        run: |
           kubectl apply -f deployment.yaml
           kubectl apply -f service.yaml
-         
-        
