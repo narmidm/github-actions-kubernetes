@@ -41,7 +41,7 @@ jobs:
         uses: docker/build-push-action@v4
         with:
           push: true
-          tags: your-dockerhub-username/hello-kubernetes:${{ steps.vars.outputs.tag }}
+          tags:kamal201999/hello-kubernetes:${{ steps.vars.outputs.tag }}
 
       - name: Set up Kubectl
         uses: azure/k8s-set-context@v1
