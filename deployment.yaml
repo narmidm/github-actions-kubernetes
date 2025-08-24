@@ -14,6 +14,6 @@ spec:
     spec:
       containers:
         - name: hello-kubernetes
-          image: your-dockerhub-username/hello-kubernetes:latest
+          image: kamal201999/hello-kubernetes:latest
           ports:
             - containerPort: 3000
