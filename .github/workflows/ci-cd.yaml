@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - master
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Tag for the Docker image"
+        required: false
+        default: "latest"
 
 jobs:
   build-and-deploy:
@@ -22,11 +28,20 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Set Docker Tag
+        id: vars
+        run: |
+          if [ -n "${{ github.event.inputs.image_tag }}" ]; then
+            echo "tag=${{ github.event.inputs.image_tag }}" >> $GITHUB_OUTPUT
+          else
+            echo "tag=latest" >> $GITHUB_OUTPUT
+          fi
+
       - name: Build and Push Docker Image
         uses: docker/build-push-action@v4
         with:
           push: true
-          tags: your-dockerhub-username/hello-kubernetes:latest
+          tags: your-dockerhub-username/hello-kubernetes:${{ steps.vars.outputs.tag }}
 
       - name: Set up Kubectl
         uses: azure/k8s-set-context@v1
