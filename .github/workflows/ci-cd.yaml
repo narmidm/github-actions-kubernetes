@@ -53,8 +53,10 @@ jobs:
   #       kubectl apply -f deployment.yaml
   #       kubectl apply -f service.yaml
 
-      -  name: Deploy to killerkoda
+      -  name: Deploy to killerkoda kubernetes
          run: |
+          ls -l
+          # Deploy
           kubectl apply -f deployment.yaml
           kubectl apply -f service.yaml
          
