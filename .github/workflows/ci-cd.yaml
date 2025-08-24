@@ -43,12 +43,28 @@ jobs:
           push: true
           tags: kamal201999/hello-kubernetes:${{ steps.vars.outputs.tag }}
 
-      - name: Set up Kubectl
-        uses: azure/k8s-set-context@v1
-        with:
-          kubeconfig: ${{ secrets.KUBE_CONFIG_DATA }}
+  #   - name: Set up Kubectl
+  #     uses: aws/k8s-set-context@v1
+  #     with:
+  #       kubeconfig: ${{ secrets.KUBE_CONFIG_DATA }}
 
-      - name: Deploy
+  #   - name: Deploy
+  #     run: |
+  #       kubectl apply -f deployment.yaml
+  #       kubectl apply -f service.yaml
+
+
+
+      - name: install kubectl
         run: |
+         curl -LO "curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+         chmod +x kubectl
+         sudo mv kubectl /usr/local/bin
+
+
+      -  name: Deploy to killerkoda
+         run: |
           kubectl apply -f deployment.yaml
           kubectl apply -f service.yaml
+         
+        
