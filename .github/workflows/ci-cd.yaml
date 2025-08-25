@@ -2,8 +2,8 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches:
-      - master
+    branches: [ "master" ]
+  pull_request:
 
 jobs:
   build-and-deploy:
@@ -15,6 +15,9 @@ jobs:
 
       - name: SonarQube Scan
         uses: sonarsource/sonarqube-scan-action@v1.0.0
+        with:
+         projectKey: Kamal201999_github-actions-kubernetes
+         organization: kamal201999
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
@@ -35,23 +38,14 @@ jobs:
           push: true
           tags: kamal201999/hello-kubernetes:latest
 
-      - name: Set up Kubectl
-        uses: aws/k8s-set-context@v1
-        with:
-          kubeconfig: ${{ secrets.KUBE_CONFIG_DATA }}
-
-      - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v2
-
-      - name: Terraform Init
-        run: terraform init
-        working-directory: ./terraform
-
-      - name: Terraform Apply
-        run: terraform apply -auto-approve
-        working-directory: ./terraform
-
-      - name: Deploy
+      - name: install Kubectl
         run: |
-          kubectl apply -f deployment.yaml
-          kubectl apply -f service.yaml
+          curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+          sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+
+
+      - name: install Kubectl
+        run: |
+         echo "${{ secrets.KUBE_CONFIG_DATA }}" | base64 -d > $HOME/.kube/config
+         kubectl apply -f deployment.yaml
+         kubectl apply -f service.yaml
