@@ -12,6 +12,7 @@ spec:
       labels:
         app: hello-kubernetes
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: hello-kubernetes
           image: kamal201999/hello-kubernetes:latest
